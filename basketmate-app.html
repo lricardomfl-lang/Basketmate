@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1a2e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BasketMate">
+<meta name="description" content="Compare Australian supermarket prices across Woolworths, Coles, ALDI & IGA. Find the cheapest groceries and split your shop to save hundreds per year.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>BasketMate – Australian Supermarket Price Comparison</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #00c96e;
+  --green-dark: #00a358;
+  --green-glow: rgba(0,201,110,0.2);
+  --green-light: #e8fff4;
+  --red: #ff4757;
+  --orange: #ffa502;
+  --bg: #f4f6f4;
+  --card: #ffffff;
+  --text: #1a2e1a;
+  --muted: #6b856b;
+  --border: #e0eae0;
+  --ww: #009c4b;
+  --coles: #e01a22;
+  --aldi: #003087;
+  --iga: #f47920;
+  --shadow-sm: 0 2px 12px rgba(0,40,0,0.06);
+  --shadow: 0 4px 24px rgba(0,40,0,0.09);
+  --shadow-lg: 0 8px 40px rgba(0,40,0,0.12);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html { font-size: 16px; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  max-width: 430px;
+  margin: 0 auto;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========= INSTALL BANNER ========= */
+#install-banner {
+  display: none;
+  background: var(--text);
+  color: white;
+  padding: 12px 16px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+#install-banner.show { display: flex; }
+#install-btn {
+  background: var(--green);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  margin-left: auto;
+}
+#dismiss-banner {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.5);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+/* ========= OFFLINE BANNER ========= */
+#offline-bar {
+  display: none;
+  background: var(--orange);
+  color: white;
+  text-align: center;
+  padding: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+#offline-bar.show { display: block; }
+
+/* ========= HEADER ========= */
+.header {
+  background: var(--text);
+  color: white;
+  padding: calc(16px + var(--safe-top)) 18px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+}
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 23px;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+.logo span { color: var(--green); }
+.logo-sub {
+  font-size: 10px;
+  color: rgba(255,255,255,0.4);
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+.header-right { display: flex; gap: 8px; align-items: center; }
+.online-dot {
+  width: 8px; height: 8px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 6px var(--green);
+  animation: pulse-dot 2s infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.header-badge {
+  background: rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.8);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+/* SEARCH */
+.search-wrap {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 14px;
+}
+.search-input {
+  flex: 1;
+  background: rgba(255,255,255,0.1);
+  border: 1.5px solid rgba(255,255,255,0.15);
+  border-radius: 12px;
+  padding: 11px 16px;
+  color: white;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s;
+}
+.search-input::placeholder { color: rgba(255,255,255,0.4); }
+.search-input:focus { border-color: var(--green); background: rgba(255,255,255,0.15); }
+.search-btn {
+  background: var(--green);
+  border: none;
+  border-radius: 12px;
+  padding: 11px 15px;
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.search-btn:active { transform: scale(0.93); background: var(--green-dark); }
+
+/* STORE FILTERS */
+.store-filters {
+  display: flex;
+  gap: 6px;
+  padding: 0 0 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.store-filters::-webkit-scrollbar { display: none; }
+.store-filter {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255,255,255,0.1);
+  border: 1.5px solid rgba(255,255,255,0.15);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.7);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.store-filter.active { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.4); color: white; }
+.store-filter[data-store="woolworths"].active { background: rgba(0,156,75,0.3); border-color: var(--ww); color: #6dffb6; }
+.store-filter[data-store="coles"].active { background: rgba(224,26,34,0.3); border-color: var(--coles); color: #ffaaac; }
+.store-filter[data-store="aldi"].active { background: rgba(0,48,135,0.4); border-color: #4466cc; color: #aabbff; }
+.store-filter[data-store="iga"].active { background: rgba(244,121,32,0.3); border-color: var(--iga); color: #ffd199; }
+.store-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+/* TABS */
+.tabs {
+  background: var(--text);
+  display: flex;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.tab-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 10px 4px 9px;
+  color: rgba(255,255,255,0.45);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.tab-btn .tab-icon { display: block; font-size: 17px; margin-bottom: 2px; }
+.tab-btn.active { color: var(--green); border-bottom-color: var(--green); }
+
+/* ========= PANELS ========= */
+.panel { display: none; padding-bottom: calc(80px + var(--safe-bottom)); }
+.panel.active { display: block; }
+
+/* SCROLL CONTAINER */
+.scroll-x {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  scrollbar-width: none;
+}
+.scroll-x::-webkit-scrollbar { display: none; }
+
+/* ========= SPLIT SHOP (HERO) ========= */
+.splitshop-hero {
+  background: linear-gradient(160deg, #1a2e1a 0%, #0d3320 50%, #0a2518 100%);
+  padding: 20px 18px 24px;
+  position: relative;
+  overflow: hidden;
+}
+.splitshop-hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(0,201,110,0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+.splitshop-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: 20px;
+  width: 140px; height: 140px;
+  background: radial-gradient(circle, rgba(0,201,110,0.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  position: relative;
+  z-index: 1;
+}
+.hero-tag {
+  background: var(--green);
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.hero-live {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+}
+.live-dot {
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: pulse-dot 1.5s infinite;
+}
+.hero-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: white;
+  line-height: 1.1;
+  margin-bottom: 6px;
+  position: relative;
+  z-index: 1;
+}
+.hero-title em { color: var(--green); font-style: normal; }
+.hero-sub {
+  font-size: 13px;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.5;
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 1;
+}
+.hero-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+.hero-stat {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px;
+  padding: 12px 10px;
+  text-align: center;
+}
+.hero-stat-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--green);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.hero-stat-label {
+  font-size: 10px;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.3;
+}
+
+/* LIST BUILDER */
+.list-builder {
+  margin: 16px 16px 0;
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  border: 1.5px solid var(--border);
+  overflow: hidden;
+}
+.list-builder-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1.5px solid var(--border);
+}
+.list-builder-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+}
+.list-count {
+  background: var(--text);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.list-add-row {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1.5px solid var(--border);
+}
+.list-add-input {
+  flex: 1;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  outline: none;
+  color: var(--text);
+  transition: border-color 0.2s;
+}
+.list-add-input:focus { border-color: var(--green); }
+.list-add-btn {
+  background: var(--green);
+  border: none;
+  border-radius: 10px;
+  padding: 9px 14px;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.list-add-btn:active { background: var(--green-dark); transform: scale(0.95); }
+
+/* LIST ITEM */
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  animation: slide-in 0.25s ease;
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.list-item:last-child { border-bottom: none; }
+.list-item-check {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.list-item-check.checked { background: var(--green); border-color: var(--green); }
+.list-item-name { flex: 1; font-size: 14px; font-weight: 500; }
+.list-item-store {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 8px;
+}
+.list-item-price { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; }
+.list-item-del {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0 2px;
+  transition: color 0.2s;
+}
+.list-item-del:hover { color: var(--red); }
+
+/* API STATUS CARD */
+.api-status-card {
+  margin: 14px 16px 0;
+  background: var(--card);
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  overflow: hidden;
+}
+.api-status-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  user-select: none;
+}
+.api-status-title { font-weight: 700; font-size: 13px; flex: 1; }
+.api-status-chevron { color: var(--muted); font-size: 12px; transition: transform 0.2s; }
+.api-status-body { display: none; padding: 0 14px 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+.api-status-body.open { display: block; }
+.api-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.api-row:last-child { border-bottom: none; }
+.api-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.api-dot.live { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.api-dot.demo { background: var(--orange); }
+.api-dot.coming { background: var(--muted); }
+.api-name { flex: 1; font-weight: 600; }
+.api-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  text-transform: uppercase;
+}
+.badge-live { background: var(--green-light); color: var(--green-dark); }
+.badge-demo { background: #fff7e6; color: #c45a00; }
+.badge-coming { background: #f0f0f0; color: var(--muted); }
+.api-note {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 10px;
+  line-height: 1.5;
+}
+.api-note a { color: var(--green-dark); text-decoration: none; font-weight: 600; }
+
+/* SPLIT RESULTS */
+.split-results { margin-top: 16px; }
+.split-store-card {
+  margin: 0 16px 12px;
+  background: var(--card);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 1.5px solid var(--border);
+}
+.split-store-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 16px;
+}
+.split-store-left { display: flex; align-items: center; gap: 10px; }
+.store-color-bar { width: 4px; height: 36px; border-radius: 4px; flex-shrink: 0; }
+.split-store-name {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+}
+.split-store-count {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+.split-store-total {
+  text-align: right;
+}
+.split-total-val {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--text);
+}
+.split-saving-tag {
+  font-size: 11px;
+  color: var(--green-dark);
+  font-weight: 700;
+}
+.split-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 16px;
+  border-top: 1px solid var(--border);
+}
+.split-item-left { flex: 1; }
+.split-item-name { font-size: 13px; font-weight: 500; }
+.split-item-meta { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.split-item-right { text-align: right; }
+.split-item-price { font-weight: 700; font-size: 14px; }
+.split-item-save {
+  font-size: 10px;
+  color: var(--green-dark);
+  background: var(--green-light);
+  padding: 1px 6px;
+  border-radius: 8px;
+  font-weight: 700;
+  margin-top: 2px;
+  display: inline-block;
+}
+
+/* TOTAL STRIP */
+.total-strip {
+  margin: 0 16px 16px;
+  background: var(--text);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.total-strip-left {}
+.total-strip-label { font-size: 11px; color: rgba(255,255,255,0.5); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+.total-strip-val { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; color: var(--green); line-height: 1; }
+.total-strip-right { text-align: right; }
+.total-strip-vs { font-size: 11px; color: rgba(255,255,255,0.4); }
+.total-strip-compare { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; color: rgba(255,255,255,0.6); text-decoration: line-through; }
+.total-strip-save { font-size: 14px; font-weight: 700; color: var(--green); margin-top: 2px; }
+
+/* ========= COMPARE PANEL ========= */
+.savings-banner {
+  background: linear-gradient(135deg, #1a2e1a 0%, #2d5a2d 100%);
+  margin: 16px 16px 0;
+  border-radius: 20px;
+  padding: 18px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+.savings-banner::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 140px; height: 140px;
+  background: radial-gradient(circle, rgba(0,201,110,0.2) 0%, transparent 70%);
+}
+.sb-label { font-size: 11px; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; position: relative; z-index: 1; }
+.sb-amount { font-family: 'Syne', sans-serif; font-size: 40px; font-weight: 800; color: var(--green); line-height: 1; position: relative; z-index: 1; }
+.sb-sub { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 6px; position: relative; z-index: 1; }
+
+/* SPECIALS CAROUSEL */
+.deal-card {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 14px;
+  min-width: 145px;
+  box-shadow: var(--shadow-sm);
+  border: 1.5px solid var(--border);
+  flex-shrink: 0;
+}
+.deal-store-tag { font-size: 10px; font-weight: 800; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.deal-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+.deal-was { font-size: 11px; color: var(--muted); text-decoration: line-through; }
+.deal-now { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--red); }
+.deal-save { font-size: 11px; color: var(--red); font-weight: 700; }
+
+/* PRODUCT CARD */
+.product-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 15px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-sm);
+  border: 1.5px solid var(--border);
+  transition: box-shadow 0.2s;
+}
+.product-card:active { box-shadow: var(--shadow); }
+.product-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.product-name { font-weight: 700; font-size: 15px; margin-bottom: 2px; }
+.product-size { font-size: 12px; color: var(--muted); }
+.product-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+  margin-left: 8px;
+  flex-shrink: 0;
+}
+.badge-green { background: var(--green-light); color: var(--green-dark); }
+.badge-orange { background: #fff0e6; color: #c45a00; }
+
+/* PRICE GRID */
+.price-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.price-cell {
+  border-radius: 10px;
+  padding: 8px 6px;
+  text-align: center;
+  background: var(--bg);
+  border: 1.5px solid transparent;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.price-cell:active { transform: scale(0.97); }
+.price-cell.best { background: var(--green-light); border-color: var(--green); }
+.price-cell.best::after {
+  content: '★';
+  position: absolute;
+  top: -7px; right: -3px;
+  font-size: 12px;
+  color: var(--green);
+}
+.store-code { font-size: 10px; font-weight: 800; margin-bottom: 3px; letter-spacing: 0.2px; }
+.store-code.ww { color: var(--ww); }
+.store-code.coles { color: var(--coles); }
+.store-code.aldi { color: var(--aldi); }
+.store-code.iga { color: var(--iga); }
+.cell-price { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; }
+.price-cell.best .cell-price { color: var(--green-dark); }
+.cell-unit { font-size: 9px; color: var(--muted); margin-top: 1px; }
+.cell-na { font-size: 10px; color: var(--muted); padding: 6px 0; }
+.cell-loading { font-size: 10px; color: var(--muted); animation: blink 1s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.add-to-list-btn {
+  width: 100%;
+  margin-top: 12px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 9px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.add-to-list-btn:hover { background: var(--green-light); border-color: var(--green); color: var(--green-dark); }
+.add-to-list-btn.added { background: var(--green); border-color: var(--green); color: white; }
+
+/* ========= BASKET PANEL ========= */
+.budget-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  border: 1.5px solid var(--border);
+}
+.budget-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.budget-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; }
+.budget-edit-btn {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text);
+}
+.budget-amounts { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px; }
+.budget-spent { font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 800; line-height: 1; }
+.budget-of { font-size: 14px; color: var(--muted); }
+.budget-bar-bg { height: 10px; background: var(--bg); border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+.budget-bar-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--green) 0%, var(--green-dark) 100%); transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+.budget-footer { display: flex; justify-content: space-between; }
+.budget-footer span { font-size: 12px; color: var(--muted); }
+.budget-footer strong { font-size: 12px; font-weight: 700; color: var(--green-dark); }
+
+/* BASKET COMPARE */
+.basket-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+}
+.basket-row:last-child { border-bottom: none; }
+.basket-row.winner { background: var(--green-light); }
+.basket-rank { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; width: 26px; color: var(--muted); text-align: center; }
+.basket-row.winner .basket-rank { color: var(--green-dark); }
+.basket-store-info { flex: 1; }
+.basket-store-name { font-weight: 700; font-size: 14px; }
+.basket-items-note { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.basket-right { text-align: right; }
+.basket-total-price { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; }
+.basket-row.winner .basket-total-price { color: var(--green-dark); }
+.basket-diff { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.basket-row.winner .basket-diff { color: var(--green-dark); font-weight: 700; }
+
+/* ANNUAL CARD */
+.annual-card {
+  background: linear-gradient(135deg, #1a2e1a 0%, #0d3320 100%);
+  border-radius: 16px;
+  padding: 18px;
+  color: white;
+}
+.annual-label { font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; }
+.annual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.annual-stat-val { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+.annual-stat-label { font-size: 11px; color: rgba(255,255,255,0.5); }
+.annual-tip { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.5; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); }
+
+/* ========= FEATURES PANEL ========= */
+.features-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.feat-card {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 16px;
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.feat-icon { font-size: 26px; margin-bottom: 8px; }
+.feat-title { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+.feat-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.feat-soon {
+  display: inline-block;
+  background: #fff7e6;
+  color: var(--orange);
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-top: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* WAITLIST */
+.waitlist-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 18px;
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.waitlist-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; margin-bottom: 6px; }
+.waitlist-sub { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
+.waitlist-input {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  outline: none;
+  color: var(--text);
+  margin-bottom: 8px;
+  transition: border-color 0.2s;
+}
+.waitlist-input:focus { border-color: var(--green); }
+.waitlist-btn {
+  width: 100%;
+  background: var(--text);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.waitlist-btn:hover { background: var(--green-dark); }
+
+/* ========= ALERTS ========= */
+.alert-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow-sm);
+}
+.alert-pill.drop { border-left: 4px solid var(--green); }
+.alert-pill.spike { border-left: 4px solid var(--red); }
+.alert-icon { font-size: 22px; }
+.alert-text { flex: 1; }
+.alert-title { font-weight: 700; font-size: 13px; }
+.alert-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.alert-cta {
+  background: var(--green);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+.alert-cta:active { background: var(--green-dark); }
+
+/* ========= SECTION ========= */
+.section { padding: 16px 16px 0; }
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.section-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; }
+.section-action { font-size: 12px; color: var(--green-dark); font-weight: 700; cursor: pointer; }
+
+/* ========= BOTTOM NAV ========= */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 8px 0 calc(8px + var(--safe-bottom));
+  z-index: 99;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 4px 0;
+  position: relative;
+  transition: transform 0.15s;
+}
+.nav-item:active { transform: scale(0.93); }
+.nav-icon { font-size: 22px; line-height: 1; }
+.nav-label { font-size: 10px; color: var(--muted); font-weight: 600; }
+.nav-item.active .nav-label { color: var(--green-dark); font-weight: 800; }
+.nav-pip {
+  position: absolute;
+  top: 2px;
+  right: calc(50% - 18px);
+  width: 7px; height: 7px;
+  background: var(--red);
+  border-radius: 50%;
+  border: 2px solid white;
+  display: none;
+}
+.nav-pip.show { display: block; }
+
+/* ========= PRICE HISTORY MINI ========= */
+.price-hist-mini { margin-top: 10px; }
+.hist-bars { display: flex; align-items: flex-end; gap: 4px; height: 44px; }
+.hist-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.hist-bar { width: 100%; border-radius: 3px 3px 0 0; min-height: 4px; transition: height 0.4s; }
+.hist-month { font-size: 8px; color: var(--muted); }
+
+/* ========= TOAST ========= */
+#toast {
+  position: fixed;
+  bottom: calc(80px + var(--safe-bottom) + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--text);
+  color: white;
+  padding: 10px 18px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transition: all 0.3s;
+  z-index: 200;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ========= ANIMATIONS ========= */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.panel.active > * { animation: fadeUp 0.3s ease both; }
+.panel.active > *:nth-child(2) { animation-delay: 0.05s; }
+.panel.active > *:nth-child(3) { animation-delay: 0.1s; }
+.panel.active > *:nth-child(4) { animation-delay: 0.15s; }
+
+/* LOADING SPINNER */
+.spinner {
+  display: inline-block;
+  width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- INSTALL BANNER (PWA) -->
+<div id="install-banner">
+  <span>📱 Add BasketMate to your home screen</span>
+  <button id="install-btn" onclick="installPWA()">Install</button>
+  <button id="dismiss-banner" onclick="dismissInstall()">✕</button>
+</div>
+
+<!-- OFFLINE BAR -->
+<div id="offline-bar">📡 You're offline — showing cached prices</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="logo">Basket<span>Mate</span></div>
+      <div class="logo-sub">Australia's Split Shopping App</div>
+    </div>
+    <div class="header-right">
+      <div class="online-dot" id="status-dot" title="Live prices"></div>
+      <div class="header-badge" id="postcode-badge">📍 All AU</div>
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="search-input" placeholder="Search milk, bread, eggs…" autocomplete="off">
+    <button class="search-btn" onclick="searchProducts()">🔍</button>
+  </div>
+
+  <div class="store-filters">
+    <button class="store-filter active" data-store="all" onclick="filterStore('all',this)">
+      <span>🛒</span> All Stores
+    </button>
+    <button class="store-filter" data-store="woolworths" onclick="filterStore('woolworths',this)">
+      <span class="store-dot" style="background:var(--ww)"></span> Woolworths
+    </button>
+    <button class="store-filter" data-store="coles" onclick="filterStore('coles',this)">
+      <span class="store-dot" style="background:var(--coles)"></span> Coles
+    </button>
+    <button class="store-filter" data-store="aldi" onclick="filterStore('aldi',this)">
+      <span class="store-dot" style="background:var(--aldi)"></span> ALDI
+    </button>
+    <button class="store-filter" data-store="iga" onclick="filterStore('iga',this)">
+      <span class="store-dot" style="background:var(--iga)"></span> IGA
+    </button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn" onclick="switchPanel('splitshop',this)">
+      <span class="tab-icon">✂️</span>Split Shop
+    </button>
+    <button class="tab-btn active" onclick="switchPanel('compare',this)">
+      <span class="tab-icon">🔍</span>Compare
+    </button>
+    <button class="tab-btn" onclick="switchPanel('basket',this)">
+      <span class="tab-icon">📊</span>Basket
+    </button>
+    <button class="tab-btn" onclick="switchPanel('more',this)">
+      <span class="tab-icon">⚡</span>More
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PANEL: SPLIT SHOP (HERO) -->
+<!-- ============================================================ -->
+<div id="panel-splitshop" class="panel">
+
+  <!-- HERO -->
+  <div class="splitshop-hero">
+    <div class="hero-eyebrow">
+      <div class="hero-tag">✂️ Split Shop</div>
+      <div class="hero-live"><div class="live-dot"></div> Demo prices</div>
+    </div>
+    <div class="hero-title">Buy each item<br>from the <em>cheapest</em><br>store</div>
+    <div class="hero-sub">Add your groceries below. We tell you exactly which store to buy each item from — and how much you'll save.</div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-val" id="stat-items">0</div>
+        <div class="hero-stat-label">Items on<br>your list</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val" id="stat-saving">$0</div>
+        <div class="hero-stat-label">You could<br>save</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val" id="stat-annual">$0</div>
+        <div class="hero-stat-label">Annual<br>saving</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API STATUS -->
+  <div class="api-status-card" style="margin:14px 16px 0;">
+    <div class="api-status-header" onclick="toggleApiStatus()">
+      <div style="font-size:14px;">🔌</div>
+      <div class="api-status-title">Live Price Data Status</div>
+      <div class="api-status-chevron" id="api-chevron">▼</div>
+    </div>
+    <div class="api-status-body" id="api-status-body">
+      <div class="api-row">
+        <div class="api-dot demo"></div>
+        <div class="api-name">Woolworths</div>
+        <div class="api-badge badge-demo">Demo Data</div>
+      </div>
+      <div class="api-row">
+        <div class="api-dot demo"></div>
+        <div class="api-name">Coles</div>
+        <div class="api-badge badge-demo">Demo Data</div>
+      </div>
+      <div class="api-row">
+        <div class="api-dot demo"></div>
+        <div class="api-name">ALDI</div>
+        <div class="api-badge badge-demo">Demo Data</div>
+      </div>
+      <div class="api-row">
+        <div class="api-dot coming"></div>
+        <div class="api-name">IGA</div>
+        <div class="api-badge badge-coming">Coming Soon</div>
+      </div>
+      <div class="api-note">
+        🔧 To connect live prices: Woolworths and Coles have unofficial APIs (reverse engineered from their apps). 
+        See <a href="https://github.com/drkno/au-supermarket-apis" target="_blank">au-supermarket-apis on GitHub</a> for integration specs.
+        You'll need a backend proxy to avoid CORS issues. Current data is demo/illustrative.
+      </div>
+    </div>
+  </div>
+
+  <!-- LIST BUILDER -->
+  <div class="list-builder">
+    <div class="list-builder-header">
+      <div class="list-builder-title">🛒 Your Shopping List</div>
+      <div class="list-count" id="list-count-badge">0 items</div>
+    </div>
+    <div class="list-add-row">
+      <input type="text" class="list-add-input" id="list-item-input" placeholder="Add item (e.g. Milk 2L)" onkeydown="if(event.key==='Enter') addListItem()">
+      <button class="list-add-btn" onclick="addListItem()">+</button>
+    </div>
+    <div id="list-items-container">
+      <!-- Dynamically populated -->
+    </div>
+    <div id="list-empty" style="padding: 20px; text-align: center; color: var(--muted); font-size: 13px;">
+      Add items above to see the cheapest store for each 👆
+    </div>
+  </div>
+
+  <!-- SPLIT RESULTS -->
+  <div class="split-results" id="split-results" style="display:none;">
+    <div class="section-header" style="padding: 16px 16px 0;">
+      <div class="section-title">Your Split Shopping Plan</div>
+      <div class="section-action" onclick="clearList()">Clear all</div>
+    </div>
+    <div id="split-store-cards" style="margin-top: 12px;"></div>
+    <div class="total-strip" id="total-strip">
+      <div class="total-strip-left">
+        <div class="total-strip-label">Split shop total</div>
+        <div class="total-strip-val" id="split-total-val">$0.00</div>
+      </div>
+      <div class="total-strip-right">
+        <div class="total-strip-vs">vs single store</div>
+        <div class="total-strip-compare" id="single-total-val">$0.00</div>
+        <div class="total-strip-save" id="total-save-val">You save $0 🎉</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================================ -->
+<!-- PANEL: COMPARE -->
+<!-- ============================================================ -->
+<div id="panel-compare" class="panel active">
+
+  <div class="savings-banner">
+    <div class="sb-label">Potential weekly saving</div>
+    <div class="sb-amount">$23.45</div>
+    <div class="sb-sub">buying each item at its cheapest store ↓</div>
+  </div>
+
+  <!-- PRICE DROP ALERTS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">🔔 Price Alerts</div>
+      <div class="section-action">Manage</div>
+    </div>
+    <div class="alert-pill drop">
+      <div class="alert-icon">📉</div>
+      <div class="alert-text">
+        <div class="alert-title">Butter 500g dropped at ALDI</div>
+        <div class="alert-meta">Was $5.69 → Now $4.49 · Save $1.20</div>
+      </div>
+      <button class="alert-cta">Add</button>
+    </div>
+    <div class="alert-pill drop">
+      <div class="alert-icon">⚡</div>
+      <div class="alert-text">
+        <div class="alert-title">Weet-Bix 750g — Coles special</div>
+        <div class="alert-meta">Was $5.50 → Now $3.99 · This week only</div>
+      </div>
+      <button class="alert-cta">Add</button>
+    </div>
+  </div>
+
+  <!-- WEEKLY SPECIALS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">🏷️ This Week's Specials</div>
+      <div class="section-action">See all →</div>
+    </div>
+    <div class="scroll-x">
+      <div class="deal-card">
+        <div class="deal-store-tag" style="color:var(--ww)">Woolworths</div>
+        <div class="deal-name">Full Cream Milk 2L</div>
+        <div class="deal-was">Was $3.80</div>
+        <div class="deal-now">$2.50</div>
+        <div class="deal-save">Save $1.30</div>
+      </div>
+      <div class="deal-card">
+        <div class="deal-store-tag" style="color:var(--coles)">Coles</div>
+        <div class="deal-name">Weet-Bix 750g</div>
+        <div class="deal-was">Was $5.50</div>
+        <div class="deal-now">$3.99</div>
+        <div class="deal-save">Save $1.51</div>
+      </div>
+      <div class="deal-card">
+        <div class="deal-store-tag" style="color:var(--aldi)">ALDI</div>
+        <div class="deal-name">Free Range Eggs 12pk</div>
+        <div class="deal-was">Was $6.99</div>
+        <div class="deal-now">$4.99</div>
+        <div class="deal-save">Save $2.00</div>
+      </div>
+      <div class="deal-card">
+        <div class="deal-store-tag" style="color:var(--iga)">IGA</div>
+        <div class="deal-name">Vegemite 380g</div>
+        <div class="deal-was">Was $9.50</div>
+        <div class="deal-now">$7.49</div>
+        <div class="deal-save">Save $2.01</div>
+      </div>
+      <div class="deal-card">
+        <div class="deal-store-tag" style="color:var(--coles)">Coles</div>
+        <div class="deal-name">Sourdough Bread 680g</div>
+        <div class="deal-was">Was $4.50</div>
+        <div class="deal-now">$3.50</div>
+        <div class="deal-save">Save $1.00</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Popular Products</div>
+      <div class="section-action">All →</div>
+    </div>
+
+    <div id="products-container">
+      <!-- Built by JS -->
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================================ -->
+<!-- PANEL: BASKET -->
+<!-- ============================================================ -->
+<div id="panel-basket" class="panel">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">💰 Weekly Budget</div>
+    </div>
+    <div class="budget-card">
+      <div class="budget-header">
+        <div class="budget-title">Grocery Tracker</div>
+        <button class="budget-edit-btn" onclick="editBudget()">Edit Budget</button>
+      </div>
+      <div class="budget-amounts">
+        <div>
+          <div class="budget-spent" id="budget-spent-val">$53.63</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:2px;">spent this week</div>
+        </div>
+        <div class="budget-of" id="budget-of-val">of $85.00</div>
+      </div>
+      <div class="budget-bar-bg">
+        <div class="budget-bar-fill" id="budget-bar" style="width: 63%"></div>
+      </div>
+      <div class="budget-footer">
+        <span id="budget-pct">63% used</span>
+        <strong id="budget-remaining">$31.37 remaining</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- BASKET COMPARISON -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">📊 Full Basket — All Stores</div>
+    </div>
+    <div style="background:var(--card); border-radius:16px; overflow:hidden; box-shadow:var(--shadow-sm); border:1.5px solid var(--border);">
+      <div class="basket-row winner">
+        <div class="basket-rank">1</div>
+        <div class="basket-store-info">
+          <div class="basket-store-name">🔵 ALDI</div>
+          <div class="basket-items-note">Cheapest for 9 of 13 items</div>
+        </div>
+        <div class="basket-right">
+          <div class="basket-total-price">$51.20</div>
+          <div class="basket-diff">Best value ⭐</div>
+        </div>
+      </div>
+      <div class="basket-row">
+        <div class="basket-rank">2</div>
+        <div class="basket-store-info">
+          <div class="basket-store-name">🟢 Woolworths</div>
+          <div class="basket-items-note">Cheapest for 2 of 13 items</div>
+        </div>
+        <div class="basket-right">
+          <div class="basket-total-price">$65.80</div>
+          <div class="basket-diff">+$14.60 more</div>
+        </div>
+      </div>
+      <div class="basket-row">
+        <div class="basket-rank">3</div>
+        <div class="basket-store-info">
+          <div class="basket-store-name">🔴 Coles</div>
+          <div class="basket-items-note">Cheapest for 2 of 13 items</div>
+        </div>
+        <div class="basket-right">
+          <div class="basket-total-price">$67.10</div>
+          <div class="basket-diff">+$15.90 more</div>
+        </div>
+      </div>
+      <div class="basket-row">
+        <div class="basket-rank">4</div>
+        <div class="basket-store-info">
+          <div class="basket-store-name">🟠 IGA</div>
+          <div class="basket-items-note">Cheapest for 0 of 13 items</div>
+        </div>
+        <div class="basket-right">
+          <div class="basket-total-price">$79.55</div>
+          <div class="basket-diff">+$28.35 more</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANNUAL SAVINGS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">📅 Annual Savings</div>
+    </div>
+    <div class="annual-card">
+      <div class="annual-label">💡 If you shopped this way every week</div>
+      <div class="annual-grid">
+        <div>
+          <div class="annual-stat-val" style="color:var(--green)">$1,219</div>
+          <div class="annual-stat-label">Split shop savings<br>per year</div>
+        </div>
+        <div>
+          <div class="annual-stat-val" style="color:var(--orange)">$1,473</div>
+          <div class="annual-stat-label">vs always shopping<br>at IGA</div>
+        </div>
+      </div>
+      <div class="annual-tip">
+        That's enough to cover your electricity bill for the year — or 3 months of petrol. 🚗⚡
+      </div>
+    </div>
+  </div>
+
+  <!-- PRICE HISTORY -->
+  <div class="section" style="padding-bottom:8px;">
+    <div class="section-header">
+      <div class="section-title">📈 Milk 2L — 6 Month Trend</div>
+      <div class="section-action">ALDI ▾</div>
+    </div>
+    <div style="background:var(--card); border-radius:16px; padding:16px; box-shadow:var(--shadow-sm); border:1.5px solid var(--border);">
+      <div class="hist-bars">
+        <div class="hist-bar-wrap">
+          <div class="hist-bar" style="height:30px;background:#cce8d8;"></div>
+          <div class="hist-month">Oct</div>
+        </div>
+        <div class="hist-bar-wrap">
+          <div class="hist-bar" style="height:36px;background:#aad9be;"></div>
+          <div class="hist-month">Nov</div>
+        </div>
+        <div class="hist-bar-wrap">
+          <div class="hist-bar" style="height:44px;background:#88cbab;"></div>
+          <div class="hist-month">Dec</div>
+        </div>
+        <div class="hist-bar-wrap">
+          <div class="hist-bar" style="height:38px;background:#66bc92;"></div>
+          <div class="hist-month">Jan</div>
+        </div>
+        <div class="hist-bar-wrap">
+          <div class="hist-bar" style="height:32px;background:#44ad79;"></div>
+          <div class="hist-month">Feb</div>
+        </div>
+        <div class="hist-bar-wrap">
+          <div class="hist-bar" style="height:24px;background:var(--green);"></div>
+          <div class="hist-month">Mar ↓</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:10px;">
+        <span style="font-size:12px;color:var(--green-dark);font-weight:600;">↓ Price falling — good time to stock up!</span>
+        <span style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--green-dark);">$1.99</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================================ -->
+<!-- PANEL: MORE -->
+<!-- ============================================================ -->
+<div id="panel-more" class="panel">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">⚡ Features Roadmap</div>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon">🧾</div>
+        <div class="feat-title">Receipt Scanner</div>
+        <div class="feat-desc">Snap a docket to auto-track spending and compare next time.</div>
+        <div class="feat-soon">Coming Soon</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🤖</div>
+        <div class="feat-title">AI Meal Planner</div>
+        <div class="feat-desc">Plan 7 dinners — we'll build the cheapest shopping list automatically.</div>
+        <div class="feat-soon">Coming Soon</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔔</div>
+        <div class="feat-title">Price Alerts</div>
+        <div class="feat-desc">Get push notifications when favourites drop in price.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📍</div>
+        <div class="feat-title">Store Locator</div>
+        <div class="feat-desc">Find nearest Woolworths, Coles, ALDI or IGA to your postcode.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📦</div>
+        <div class="feat-title">Pantry Manager</div>
+        <div class="feat-desc">Track what's at home — only buy what you actually need.</div>
+        <div class="feat-soon">Coming Soon</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">👨‍👩‍👧</div>
+        <div class="feat-title">Shared Lists</div>
+        <div class="feat-desc">Share your shopping list with family in real time.</div>
+        <div class="feat-soon">Coming Soon</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🌿</div>
+        <div class="feat-title">Diet Filter</div>
+        <div class="feat-desc">Filter cheapest options: gluten-free, vegan, low-sugar.</div>
+        <div class="feat-soon">Coming Soon</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">♻️</div>
+        <div class="feat-title">Waste Tracker</div>
+        <div class="feat-desc">Track what you throw away and shop smarter next week.</div>
+        <div class="feat-soon">Coming Soon</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📊</div>
+        <div class="feat-title">Spending Reports</div>
+        <div class="feat-desc">Monthly breakdowns of what you spend and where.</div>
+        <div class="feat-soon">Coming Soon</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🏷️</div>
+        <div class="feat-title">Fake Discount Detector</div>
+        <div class="feat-desc">Expose supermarkets that jack prices before marking "half price".</div>
+        <div class="feat-soon">Coming Soon</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE DATA WAITLIST -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">🔗 Get Live Prices</div>
+    </div>
+    <div class="waitlist-card">
+      <div class="waitlist-title">Want real-time prices?</div>
+      <div class="waitlist-sub">
+        We're building a backend that pulls live prices from Woolworths, Coles and ALDI. 
+        Be first to know when it's ready — and help shape what gets built.
+      </div>
+      <input type="email" class="waitlist-input" id="waitlist-email" placeholder="your@email.com">
+      <input type="text" class="waitlist-input" style="margin-top:0" id="waitlist-postcode" placeholder="Your postcode (e.g. 2000)">
+      <button class="waitlist-btn" onclick="joinWaitlist()">🙋 Join the Waitlist</button>
+    </div>
+  </div>
+
+  <!-- DEVELOPER INFO -->
+  <div class="section" style="padding-bottom:8px;">
+    <div style="background:var(--card); border-radius:14px; padding:16px; border:1.5px solid var(--border); box-shadow:var(--shadow-sm);">
+      <div style="font-weight:700; font-size:14px; margin-bottom:8px;">🛠️ Developer Notes — API Integration</div>
+      <div style="font-size:12px; color:var(--muted); line-height:1.7;">
+        <strong style="color:var(--text);">Woolworths API:</strong> Uses <code style="background:var(--bg);padding:1px 5px;border-radius:4px;">woolworths.com.au/apis/ui/Search/products</code><br>
+        <strong style="color:var(--text);">Coles API:</strong> Uses <code style="background:var(--bg);padding:1px 5px;border-radius:4px;">coles.com.au/api/2.0/page/products</code><br>
+        <strong style="color:var(--text);">ALDI:</strong> No official API — requires scraping<br>
+        <strong style="color:var(--text);">IGA:</strong> Requires backend integration<br><br>
+        ⚠️ All APIs require a backend proxy (can't call directly from browser due to CORS + auth). 
+        Recommend building a Node.js or Python FastAPI backend. 
+        See <a href="https://github.com/drkno/au-supermarket-apis" style="color:var(--green-dark);font-weight:600;" target="_blank">GitHub: au-supermarket-apis</a> for OpenAPI specs.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item" onclick="switchPanel('splitshop', null, 0)" id="nav-0">
+    <div class="nav-icon">✂️</div>
+    <div class="nav-label">Split Shop</div>
+  </div>
+  <div class="nav-item active" onclick="switchPanel('compare', null, 1)" id="nav-1">
+    <div class="nav-icon">🔍</div>
+    <div class="nav-label">Compare</div>
+  </div>
+  <div class="nav-item" onclick="switchPanel('basket', null, 2)" id="nav-2">
+    <div class="nav-icon">📊</div>
+    <div class="nav-label">Basket</div>
+    <div class="nav-pip show" id="basket-pip"></div>
+  </div>
+  <div class="nav-item" onclick="switchPanel('more', null, 3)" id="nav-3">
+    <div class="nav-icon">⚡</div>
+    <div class="nav-label">More</div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ================================================================
+// DATA LAYER — Replace with real API calls in production
+// ================================================================
+const DEMO_PRODUCTS = [
+  {
+    id: 1,
+    name: "Full Cream Milk",
+    size: "2 Litres",
+    prices: { woolworths: 2.50, coles: 2.60, aldi: 1.99, iga: 3.10 },
+    units: { woolworths: "$1.25/L", coles: "$1.30/L", aldi: "$1.00/L", iga: "$1.55/L" }
+  },
+  {
+    id: 2,
+    name: "Free Range Eggs",
+    size: "12 pack",
+    prices: { woolworths: 6.50, coles: 6.00, aldi: 4.99, iga: 7.20 },
+    units: { woolworths: "54¢ ea", coles: "50¢ ea", aldi: "42¢ ea", iga: "60¢ ea" }
+  },
+  {
+    id: 3,
+    name: "Sourdough Bread",
+    size: "680g loaf",
+    prices: { woolworths: 4.50, coles: 3.50, aldi: 3.79, iga: 5.50 },
+    units: { woolworths: "66¢/100g", coles: "51¢/100g", aldi: "56¢/100g", iga: "81¢/100g" }
+  },
+  {
+    id: 4,
+    name: "Chicken Breast",
+    size: "per kg",
+    prices: { woolworths: 11.00, coles: 9.00, aldi: null, iga: 12.50 },
+    units: { woolworths: "$/kg", coles: "$/kg", aldi: null, iga: "$/kg" }
+  },
+  {
+    id: 5,
+    name: "Butter",
+    size: "500g",
+    prices: { woolworths: 5.69, coles: 5.50, aldi: 4.49, iga: 6.20 },
+    units: { woolworths: "$11.38/kg", coles: "$11.00/kg", aldi: "$8.98/kg", iga: "$12.40/kg" }
+  },
+  {
+    id: 6,
+    name: "Rolled Oats",
+    size: "1kg",
+    prices: { woolworths: 3.99, coles: 3.75, aldi: 2.49, iga: 4.50 },
+    units: { woolworths: "$3.99/kg", coles: "$3.75/kg", aldi: "$2.49/kg", iga: "$4.50/kg" }
+  }
+];
+
+const STORE_NAMES = { woolworths: "Woolworths", coles: "Coles", aldi: "ALDI", iga: "IGA" };
+const STORE_COLORS = { woolworths: "var(--ww)", coles: "var(--coles)", aldi: "var(--aldi)", iga: "var(--iga)" };
+const STORE_EMOJIS = { woolworths: "🟢", coles: "🔴", aldi: "🔵", iga: "🟠" };
+
+// ================================================================
+// API LAYER — Swap these functions out for real API calls
+// ================================================================
+const API = {
+  // In production: replace with fetch to your backend proxy
+  async searchProducts(query) {
+    // Demo: filter from local data
+    await new Promise(r => setTimeout(r, 400)); // simulate network
+    return DEMO_PRODUCTS.filter(p =>
+      p.name.toLowerCase().includes(query.toLowerCase()) ||
+      p.size.toLowerCase().includes(query.toLowerCase())
+    );
+  },
+
+  async getProductPrices(productId) {
+    // In production: 
+    // const ww = await fetch('/api/woolworths/product/' + productId);
+    // const coles = await fetch('/api/coles/product/' + productId);
+    // return merge(ww, coles);
+    await new Promise(r => setTimeout(r, 200));
+    return DEMO_PRODUCTS.find(p => p.id === productId);
+  },
+
+  // Woolworths API endpoint (requires backend proxy)
+  // GET https://www.woolworths.com.au/apis/ui/Search/products?searchTerm=milk&pageNumber=1&pageSize=24
+  woolworthsSearch(query) {
+    return fetch(`/api/proxy/woolworths?q=${encodeURIComponent(query)}`);
+  },
+
+  // Coles API endpoint (requires backend proxy)
+  // GET https://www.coles.com.au/api/2.0/page/products/search?q=milk&page=1&pageSize=48
+  colesSearch(query) {
+    return fetch(`/api/proxy/coles?q=${encodeURIComponent(query)}`);
+  }
+};
+
+// ================================================================
+// SHOPPING LIST STATE
+// ================================================================
+let shoppingList = [
+  { id: Date.now()-5, name: "Full Cream Milk 2L", store: "aldi", price: 1.99, fullPrice: 2.50 },
+  { id: Date.now()-4, name: "Free Range Eggs 12pk", store: "aldi", price: 4.99, fullPrice: 6.50 },
+  { id: Date.now()-3, name: "Sourdough Bread 680g", store: "coles", price: 3.50, fullPrice: 4.50 },
+  { id: Date.now()-2, name: "Chicken Breast 1kg", store: "coles", price: 9.00, fullPrice: 11.00 },
+  { id: Date.now()-1, name: "Butter 500g", store: "aldi", price: 4.49, fullPrice: 5.69 },
+];
+
+// Lookup: for a given item name, which store is cheapest
+function findCheapestStore(name) {
+  const lc = name.toLowerCase();
+  const product = DEMO_PRODUCTS.find(p => lc.includes(p.name.toLowerCase().split(' ')[0]));
+  if (!product) {
+    // Default: pick a random store with plausible prices
+    const stores = ['woolworths','coles','aldi'];
+    const cheapest = stores[Math.floor(Math.random() * stores.length)];
+    const price = (Math.random() * 8 + 1).toFixed(2) * 1;
+    const fullPrice = (price * 1.15).toFixed(2) * 1;
+    return { store: cheapest, price, fullPrice };
+  }
+  const validPrices = Object.entries(product.prices).filter(([,v]) => v !== null);
+  const cheapest = validPrices.reduce((a, b) => a[1] < b[1] ? a : b);
+  const mostExpensive = validPrices.reduce((a, b) => a[1] > b[1] ? a : b);
+  return { store: cheapest[0], price: cheapest[1], fullPrice: mostExpensive[1] };
+}
+
+function renderList() {
+  const container = document.getElementById('list-items-container');
+  const empty = document.getElementById('list-empty');
+  const splitResults = document.getElementById('split-results');
+  const badge = document.getElementById('list-count-badge');
+
+  badge.textContent = shoppingList.length + ' item' + (shoppingList.length !== 1 ? 's' : '');
+
+  if (shoppingList.length === 0) {
+    container.innerHTML = '';
+    empty.style.display = 'block';
+    splitResults.style.display = 'none';
+    updateHeroStats();
+    return;
+  }
+
+  empty.style.display = 'none';
+  splitResults.style.display = 'block';
+
+  container.innerHTML = shoppingList.map(item => `
+    <div class="list-item" id="item-${item.id}">
+      <div class="list-item-check ${item.checked ? 'checked' : ''}" onclick="toggleItem(${item.id})">
+        ${item.checked ? '✓' : ''}
+      </div>
+      <div class="list-item-name" style="${item.checked ? 'text-decoration:line-through;color:var(--muted)' : ''}">${item.name}</div>
+      <div class="list-item-store" style="background:${STORE_COLORS[item.store]}22;color:${STORE_COLORS[item.store]}">
+        ${STORE_NAMES[item.store]}
+      </div>
+      <div class="list-item-price">$${item.price.toFixed(2)}</div>
+      <button class="list-item-del" onclick="removeItem(${item.id})">✕</button>
+    </div>
+  `).join('');
+
+  renderSplitCards();
+  updateHeroStats();
+}
+
+function renderSplitCards() {
+  const grouped = {};
+  shoppingList.forEach(item => {
+    if (!grouped[item.store]) grouped[item.store] = [];
+    grouped[item.store].push(item);
+  });
+
+  let splitTotal = 0;
+  let fullTotal = 0;
+  shoppingList.forEach(i => { splitTotal += i.price; fullTotal += i.fullPrice; });
+  const totalSave = fullTotal - splitTotal;
+
+  const container = document.getElementById('split-store-cards');
+  container.innerHTML = Object.entries(grouped).map(([store, items]) => {
+    const storeTotal = items.reduce((s, i) => s + i.price, 0);
+    const storeSave = items.reduce((s, i) => s + (i.fullPrice - i.price), 0);
+    return `
+      <div class="split-store-card">
+        <div class="split-store-header">
+          <div class="split-store-left">
+            <div class="store-color-bar" style="background:${STORE_COLORS[store]}"></div>
+            <div>
+              <div class="split-store-name">${STORE_EMOJIS[store]} ${STORE_NAMES[store]}</div>
+              <div class="split-store-count">${items.length} item${items.length!==1?'s':''} · Save $${storeSave.toFixed(2)}</div>
+            </div>
+          </div>
+          <div class="split-store-total">
+            <div class="split-total-val">$${storeTotal.toFixed(2)}</div>
+            <div class="split-saving-tag">Save $${storeSave.toFixed(2)}</div>
+          </div>
+        </div>
+        ${items.map(item => `
+          <div class="split-item-row">
+            <div class="split-item-left">
+              <div class="split-item-name">${item.name}</div>
+              <div class="split-item-meta">Save $${(item.fullPrice - item.price).toFixed(2)} vs most expensive</div>
+            </div>
+            <div class="split-item-right">
+              <div class="split-item-price">$${item.price.toFixed(2)}</div>
+              <div class="split-item-save">-$${(item.fullPrice - item.price).toFixed(2)}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('split-total-val').textContent = '$' + splitTotal.toFixed(2);
+  document.getElementById('single-total-val').textContent = '$' + fullTotal.toFixed(2);
+  document.getElementById('total-save-val').textContent = 'You save $' + totalSave.toFixed(2) + ' 🎉';
+}
+
+function updateHeroStats() {
+  const items = shoppingList.length;
+  let saving = 0;
+  shoppingList.forEach(i => saving += (i.fullPrice - i.price));
+  document.getElementById('stat-items').textContent = items;
+  document.getElementById('stat-saving').textContent = '$' + saving.toFixed(0);
+  document.getElementById('stat-annual').textContent = '$' + (saving * 52).toFixed(0);
+}
+
+function addListItem() {
+  const input = document.getElementById('list-item-input');
+  const name = input.value.trim();
+  if (!name) return;
+
+  const { store, price, fullPrice } = findCheapestStore(name);
+  shoppingList.push({ id: Date.now(), name, store, price, fullPrice, checked: false });
+  input.value = '';
+  renderList();
+  showToast(`✓ Added to ${STORE_NAMES[store]} list`);
+}
+
+function removeItem(id) {
+  shoppingList = shoppingList.filter(i => i.id !== id);
+  renderList();
+}
+
+function toggleItem(id) {
+  const item = shoppingList.find(i => i.id === id);
+  if (item) item.checked = !item.checked;
+  renderList();
+}
+
+function clearList() {
+  if (confirm('Clear all items?')) {
+    shoppingList = [];
+    renderList();
+  }
+}
+
+// ================================================================
+// COMPARE PANEL
+// ================================================================
+function renderProducts(products) {
+  const container = document.getElementById('products-container');
+  container.innerHTML = products.map(product => {
+    const stores = ['woolworths','coles','aldi','iga'];
+    const cheapest = stores.filter(s => product.prices[s] !== null)
+      .reduce((a, b) => product.prices[a] < product.prices[b] ? a : b);
+    const isSpecial = product.id === 3; // Sourdough is on special at Coles
+
+    return `
+      <div class="product-card">
+        <div class="product-top">
+          <div>
+            <div class="product-name">${product.name}</div>
+            <div class="product-size">${product.size}</div>
+          </div>
+          <div class="product-badge ${isSpecial ? 'badge-orange' : 'badge-green'}">
+            ${isSpecial ? '🔥 Special' : '⭐ Best: ' + STORE_NAMES[cheapest]}
+          </div>
+        </div>
+        <div class="price-grid">
+          ${stores.map(store => {
+            const price = product.prices[store];
+            const unit = product.units[store];
+            const isBest = store === cheapest;
+            if (price === null) return `<div class="price-cell"><div class="store-code ${store}">${store.toUpperCase().substring(0,2)==='WO'?'WW':store.toUpperCase().substring(0,3)}</div><div class="cell-na">N/A</div></div>`;
+            return `
+              <div class="price-cell ${isBest ? 'best' : ''}" onclick="addToListFromProduct('${product.name} ${product.size}', '${store}', ${price}, ${Math.max(...Object.values(product.prices).filter(v=>v!==null))})">
+                <div class="store-code ${store==='woolworths'?'ww':store}">${store==='woolworths'?'WW':store==='aldi'?'ALDI':store==='coles'?'Coles':'IGA'}</div>
+                <div class="cell-price">$${price.toFixed(2)}</div>
+                <div class="cell-unit">${unit}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <button class="add-to-list-btn" id="add-btn-${product.id}" onclick="addProductToList(${product.id})">
+          + Add cheapest to Split Shop list
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function addProductToList(productId) {
+  const product = DEMO_PRODUCTS.find(p => p.id === productId);
+  if (!product) return;
+  const stores = ['woolworths','coles','aldi','iga'];
+  const validStores = stores.filter(s => product.prices[s] !== null);
+  const cheapest = validStores.reduce((a, b) => product.prices[a] < product.prices[b] ? a : b);
+  const mostExpensive = validStores.reduce((a, b) => product.prices[a] > product.prices[b] ? a : b);
+
+  const existing = shoppingList.find(i => i.name.toLowerCase().includes(product.name.toLowerCase()));
+  if (existing) { showToast('Already on your list!'); return; }
+
+  shoppingList.push({
+    id: Date.now(),
+    name: product.name + ' ' + product.size,
+    store: cheapest,
+    price: product.prices[cheapest],
+    fullPrice: product.prices[mostExpensive],
+    checked: false
+  });
+
+  const btn = document.getElementById('add-btn-' + productId);
+  if (btn) { btn.textContent = '✓ Added to Split Shop list'; btn.classList.add('added'); btn.disabled = true; }
+  showToast('✓ Added to ' + STORE_NAMES[cheapest] + ' list');
+}
+
+function addToListFromProduct(name, store, price, fullPrice) {
+  shoppingList.push({ id: Date.now(), name, store, price, fullPrice, checked: false });
+  showToast('✓ Added to ' + STORE_NAMES[store] + ' list');
+}
+
+async function searchProducts() {
+  const query = document.getElementById('search-input').value.trim();
+  if (!query) return;
+  const container = document.getElementById('products-container');
+  container.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px;"><div class="spinner" style="margin:0 auto 10px;border-color:var(--border);border-top-color:var(--green);"></div>Searching across all stores…</div>';
+
+  try {
+    const results = await API.searchProducts(query);
+    if (results.length === 0) {
+      container.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px;">No results found for "' + query + '"</div>';
+    } else {
+      renderProducts(results);
+    }
+  } catch(e) {
+    container.innerHTML = '<div style="padding:20px;text-align:center;color:var(--red);font-size:13px;">Error fetching prices. Are you offline?</div>';
+  }
+}
+
+document.getElementById('search-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') searchProducts();
+});
+
+// ================================================================
+// NAV & PANEL SWITCHING
+// ================================================================
+const panels = ['splitshop','compare','basket','more'];
+
+function switchPanel(name, tabEl, navIndex) {
+  panels.forEach(p => document.getElementById('panel-' + p).classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+
+  document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  const tabIdx = panels.indexOf(name);
+  document.querySelectorAll('.tab-btn')[tabIdx].classList.add('active');
+  document.getElementById('nav-' + tabIdx).classList.add('active');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ================================================================
+// STORE FILTER
+// ================================================================
+function filterStore(store, btn) {
+  document.querySelectorAll('.store-filter').forEach(f => f.classList.remove('active'));
+  btn.classList.add('active');
+  // In production: re-fetch products filtered by store
+  showToast('Filtering by ' + (store === 'all' ? 'all stores' : STORE_NAMES[store] || store));
+}
+
+// ================================================================
+// API STATUS TOGGLE
+// ================================================================
+function toggleApiStatus() {
+  const body = document.getElementById('api-status-body');
+  const chevron = document.getElementById('api-chevron');
+  body.classList.toggle('open');
+  chevron.style.transform = body.classList.contains('open') ? 'rotate(180deg)' : '';
+}
+
+// ================================================================
+// BUDGET
+// ================================================================
+let budgetAmount = 85;
+let spentAmount = 53.63;
+
+function editBudget() {
+  const newBudget = prompt('Set weekly grocery budget ($):', budgetAmount);
+  if (newBudget && !isNaN(newBudget)) {
+    budgetAmount = parseFloat(newBudget);
+    updateBudgetUI();
+  }
+}
+
+function updateBudgetUI() {
+  const pct = Math.min(100, (spentAmount / budgetAmount) * 100);
+  document.getElementById('budget-spent-val').textContent = '$' + spentAmount.toFixed(2);
+  document.getElementById('budget-of-val').textContent = 'of $' + budgetAmount.toFixed(2);
+  document.getElementById('budget-bar').style.width = pct + '%';
+  document.getElementById('budget-pct').textContent = Math.round(pct) + '% used';
+  document.getElementById('budget-remaining').textContent = '$' + Math.max(0, budgetAmount - spentAmount).toFixed(2) + ' remaining';
+  document.getElementById('budget-bar').style.background = pct > 90 ? 'linear-gradient(90deg, var(--orange), var(--red))' : 'linear-gradient(90deg, var(--green), var(--green-dark))';
+}
+
+// ================================================================
+// WAITLIST
+// ================================================================
+function joinWaitlist() {
+  const email = document.getElementById('waitlist-email').value.trim();
+  const postcode = document.getElementById('waitlist-postcode').value.trim();
+  if (!email.includes('@')) { showToast('Please enter a valid email'); return; }
+  showToast('🎉 You\'re on the waitlist!');
+  document.getElementById('waitlist-email').value = '';
+  document.getElementById('waitlist-postcode').value = '';
+}
+
+// ================================================================
+// TOAST
+// ================================================================
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ================================================================
+// PWA
+// ================================================================
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+
+function installPWA() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(result => {
+      if (result.outcome === 'accepted') showToast('📱 BasketMate installed!');
+      deferredPrompt = null;
+      document.getElementById('install-banner').classList.remove('show');
+    });
+  }
+}
+
+function dismissInstall() {
+  document.getElementById('install-banner').classList.remove('show');
+  localStorage.setItem('install-dismissed', '1');
+}
+
+// Handle URL tab param (for shortcuts)
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('tab')) switchPanel(urlParams.get('tab'));
+
+// ================================================================
+// ONLINE / OFFLINE
+// ================================================================
+function updateOnlineStatus() {
+  const bar = document.getElementById('offline-bar');
+  const dot = document.getElementById('status-dot');
+  if (navigator.onLine) {
+    bar.classList.remove('show');
+    dot.style.background = 'var(--green)';
+    dot.title = 'Live prices';
+  } else {
+    bar.classList.add('show');
+    dot.style.background = 'var(--orange)';
+    dot.title = 'Offline — cached prices';
+  }
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+updateOnlineStatus();
+
+// ================================================================
+// SERVICE WORKER REGISTRATION
+// ================================================================
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    console.log('BasketMate SW registered:', reg.scope);
+  }).catch(err => {
+    console.log('SW registration failed:', err);
+  });
+}
+
+// ================================================================
+// INIT
+// ================================================================
+renderProducts(DEMO_PRODUCTS);
+renderList();
+updateBudgetUI();
+</script>
+</body>
+</html>
